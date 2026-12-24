@@ -92,11 +92,11 @@ See [`examples/generate`](examples/generate) for a complete, runnable example.
 ## Concepts
 
 A `Stack` is one Terraform configuration. You add building blocks to it, a
-`Resource`, `Data` source, `Module`, `Provider`, `Output`, `Variable`, or the
-`terraform` block, then serialise it to JSON. `Config` is a `map[string]any`, so
-any attribute maps directly onto Terraform's JSON syntax, and helpers such as
-`Resource.Ref` and `Variable.Ref` build interpolation references so you never
-hand-write `"${...}"` strings.
+`Resource`, `Data` source, `Module`, `Provider`, `Output`, `Variable`, `Moved`,
+`Removed`, `Import`, or the `terraform` block, then serialise it to JSON.
+`Config` is a `map[string]any`, so any attribute maps directly onto Terraform's
+JSON syntax, and helpers such as `Resource.Ref` and `Variable.Ref` build
+interpolation references so you never hand-write `"${...}"` strings.
 
 Write a single stack to any `io.Writer` with `Stack.Write`, or write a set of
 stacks to their conventional files at `{baseDir}/stacks/{name}/main.tf.json`

@@ -51,3 +51,83 @@ func Example() {
 	//   }
 	// }
 }
+
+// ExampleStack_AddRemoved drops a resource from state without destroying it.
+func ExampleStack_AddRemoved() {
+	stack := tfgen.NewStack("example")
+
+	stack.AddRemoved(&tfgen.Removed{
+		From:      "aws_s3_bucket.logs",
+		Lifecycle: &tfgen.RemovedLifecycle{Destroy: false},
+	})
+
+	var buf bytes.Buffer
+	if err := stack.Write(&buf); err != nil {
+		panic(err)
+	}
+
+	fmt.Print(buf.String())
+	// Output:
+	// {
+	//   "removed": [
+	//     {
+	//       "from": "aws_s3_bucket.logs",
+	//       "lifecycle": {
+	//         "destroy": false
+	//       }
+	//     }
+	//   ]
+	// }
+}
+
+// ExampleStack_AddMoved renames a resource without recreating it.
+func ExampleStack_AddMoved() {
+	stack := tfgen.NewStack("example")
+
+	stack.AddMoved(&tfgen.Moved{
+		From: "aws_s3_bucket.logs",
+		To:   "aws_s3_bucket.access_logs",
+	})
+
+	var buf bytes.Buffer
+	if err := stack.Write(&buf); err != nil {
+		panic(err)
+	}
+
+	fmt.Print(buf.String())
+	// Output:
+	// {
+	//   "moved": [
+	//     {
+	//       "from": "aws_s3_bucket.logs",
+	//       "to": "aws_s3_bucket.access_logs"
+	//     }
+	//   ]
+	// }
+}
+
+// ExampleStack_AddImport brings an existing bucket into state.
+func ExampleStack_AddImport() {
+	stack := tfgen.NewStack("example")
+
+	stack.AddImport(&tfgen.Import{
+		To: "aws_s3_bucket.logs",
+		ID: "my-logs-bucket",
+	})
+
+	var buf bytes.Buffer
+	if err := stack.Write(&buf); err != nil {
+		panic(err)
+	}
+
+	fmt.Print(buf.String())
+	// Output:
+	// {
+	//   "import": [
+	//     {
+	//       "id": "my-logs-bucket",
+	//       "to": "aws_s3_bucket.logs"
+	//     }
+	//   ]
+	// }
+}
