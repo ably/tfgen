@@ -2,9 +2,9 @@
 //
 // You describe infrastructure with plain Go values. A [Stack] holds one
 // Terraform configuration, to which you add resources, data sources, modules,
-// providers, outputs, and variables. [Stack.Write] then serialises it to
-// Terraform JSON that any Terraform-compatible CLI (Terraform or OpenTofu) can
-// apply.
+// providers, outputs, and variables, along with moved, removed, and import
+// blocks. [Stack.Write] then serialises it to Terraform JSON that any
+// Terraform-compatible CLI (Terraform or OpenTofu) can apply.
 //
 // The providers subpackages offer optional, typed constructors for common
 // providers.
@@ -149,6 +149,36 @@ func (s *Stack) AddVariable(variable *Variable) {
 	s.config.Variables = append(s.config.Variables, variable)
 }
 
+// SetRemoved replaces the stack's removed blocks.
+func (s *Stack) SetRemoved(blocks []*Removed) {
+	s.config.Removed = blocks
+}
+
+// AddRemoved appends a removed block to the stack.
+func (s *Stack) AddRemoved(block *Removed) {
+	s.config.Removed = append(s.config.Removed, block)
+}
+
+// SetMoved replaces the stack's moved blocks.
+func (s *Stack) SetMoved(blocks []*Moved) {
+	s.config.Moved = blocks
+}
+
+// AddMoved appends a moved block to the stack.
+func (s *Stack) AddMoved(block *Moved) {
+	s.config.Moved = append(s.config.Moved, block)
+}
+
+// SetImports replaces the stack's import blocks.
+func (s *Stack) SetImports(blocks []*Import) {
+	s.config.Imports = blocks
+}
+
+// AddImport appends an import block to the stack.
+func (s *Stack) AddImport(block *Import) {
+	s.config.Imports = append(s.config.Imports, block)
+}
+
 // JSON returns the JSON representation of the stack's Terraform configuration.
 // This correctly marshals the stack elements into the correct Terraform
 // specification.
@@ -181,6 +211,18 @@ func (s *Stack) JSON() ([]byte, error) {
 
 	if outputs := s.config.Outputs.generate(); len(outputs) > 0 {
 		stack["output"] = outputs
+	}
+
+	if removed := s.config.Removed.generate(); len(removed) > 0 {
+		stack["removed"] = removed
+	}
+
+	if moved := s.config.Moved.generate(); len(moved) > 0 {
+		stack["moved"] = moved
+	}
+
+	if imports := s.config.Imports.generate(); len(imports) > 0 {
+		stack["import"] = imports
 	}
 
 	return MarshalJSON(stack)
